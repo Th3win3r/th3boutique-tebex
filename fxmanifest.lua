@@ -1,0 +1,32 @@
+-- fx_version 'cerulean'
+-- game 'gta5'
+-- 
+-- author 'Alez - https://github.com/alezcfx'
+-- description 'Boutique style sensity'
+-- version '1.0.0'
+-- 
+-- shared_scripts {
+--     '@ox_lib/init.lua',   -- ← ajouter cette ligne
+--     '@es_extended/imports.lua',
+--     'config.lua'
+-- }
+-- 
+-- ui_page 'html/index.html'
+-- 
+-- files {
+--     'html/index.html',
+--     'html/style.css',
+--     'html/script.js'
+-- }
+-- 
+-- client_scripts {
+--     'client/main.lua'
+-- }
+-- 
+-- server_scripts {
+--     '@oxmysql/lib/MySQL.lua',
+--     'server/webhook.lua',
+--     'server/main.lua',
+--     'server/vip.lua',          -- Système VIP
+--     'server/vip_salary.lua'    -- Système Salaire VIP
+-- }
