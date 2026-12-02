@@ -1,12 +1,10 @@
---MAIN.LUA (CLIENT)
-
 local ESX = exports["es_extended"]:getSharedObject()
 
 local display = false
 local previewVehicle = nil
 local isInPreview = false
 local previewCam = nil
-local previewCoords = vector4(-1095.51, -3196.6, 13.94, 60.0)
+local previewCoords = vector4(-845.2064, 1960.8311, 24.7887, 264.3496)
 local camOffset = vector3(6.0, 6.0, 2.5)
 local originalCoords = nil
 local originalAlpha = nil
@@ -229,7 +227,6 @@ RegisterNUICallback('buyItem', function(data, cb)
     end
 
     local quantity = tonumber(data.quantity) or 1
-    local tint = tonumber(data.tint)  -- nil si pas de tint (arme sans variantes)
     
     ESX.TriggerServerCallback('alz-boutique:buyItem', function(success, message)
         
@@ -248,7 +245,7 @@ RegisterNUICallback('buyItem', function(data, cb)
             success = success,
             message = message
         })
-    end, data.itemName, quantity, data.category, data.isOpeningCase, tint)
+    end, data.itemName, quantity, data.category, data.isOpeningCase)
 end)
 
 RegisterNUICallback('getBoxWinningItem', function(data, cb)
@@ -380,184 +377,4 @@ RegisterNUICallback('adminRemoveCredits', function(data, cb)
     ESX.TriggerServerCallback('alz-boutique:removeCreditsAdmin', function(success, message)
         cb({ success = success, message = message })
     end, targetId, amount)
-end)
-
-RegisterNetEvent('alz-boutique:applyWeaponTint')
-AddEventHandler('alz-boutique:applyWeaponTint', function(weaponSpawnName, tint)
-    local ped = PlayerPedId()
-    local weaponHash = GetHashKey(weaponSpawnName)
-    
-    -- Attendre que le ped possède l'arme (jusqu'à 3 secondes)
-    local attempts = 0
-    Citizen.CreateThread(function()
-        while attempts < 30 do
-            Wait(100)
-            if HasPedGotWeapon(ped, weaponHash, false) then
-                SetPedWeaponTintIndex(ped, weaponHash, tint)
-                break
-            end
-            attempts = attempts + 1
-        end
-    end)
-end)
-
--- ══════════════════════════════════════════════════════════════════
--- VIP — Callbacks NUI (à ajouter à la fin de client/main.lua)
--- ══════════════════════════════════════════════════════════════════
-
--- Joueur : utiliser un code VIP
-RegisterNUICallback('redeemVipCode', function(data, cb)
-    local code = tostring(data.code or ''):upper()
-    if code == '' then
-        cb({ success = false, message = "Code vide" })
-        return
-    end
-    ESX.TriggerServerCallback('alz-boutique:redeemVipCode', function(success, message)
-        if success then
-            ESX.ShowNotification('~g~' .. (message or 'VIP activé !'))
-        else
-            ESX.ShowNotification('~r~' .. (message or 'Code invalide'))
-        end
-        cb({ success = success, message = message })
-    end, code)
-end)
-
--- Admin : attribuer le VIP directement à un joueur connecté
-RegisterNUICallback('adminGrantVip', function(data, cb)
-    local targetId   = tonumber(data.targetId)
-    local vipLevel   = tostring(data.vipLevel or '')
-    local duration   = tonumber(data.durationDays) or 0
-
-    if not targetId or vipLevel == '' then
-        cb({ success = false, message = "Paramètres invalides" })
-        return
-    end
-    ESX.TriggerServerCallback('alz-boutique:adminGrantVip', function(success, message)
-        cb({ success = success, message = message })
-    end, targetId, vipLevel, duration)
-end)
-
--- Admin : générer un code VIP (sans cibler un joueur)
-RegisterNUICallback('adminGenerateVipCode', function(data, cb)
-    local vipLevel = tostring(data.vipLevel or '')
-    local duration = tonumber(data.durationDays) or 0
-
-    if vipLevel == '' then
-        cb({ success = false, message = "Niveau VIP manquant" })
-        return
-    end
-    ESX.TriggerServerCallback('alz-boutique:adminGenerateVipCode', function(success, code, message)
-        if success then
-            cb({ success = true, code = code, message = message })
-        else
-            cb({ success = false, message = message })
-        end
-    end, vipLevel, duration)
-end)
-
--- Admin : liste des VIP actifs
-RegisterNUICallback('adminGetAllVips', function(data, cb)
-    ESX.TriggerServerCallback('alz-boutique:adminGetAllVips', function(list)
-        cb(list or {})
-    end)
-end)
-
--- Admin : révoquer le VIP d'un joueur
-RegisterNUICallback('adminRevokeVip', function(data, cb)
-    local identifier = tostring(data.targetIdentifier or '')
-    if identifier == '' then
-        cb({ success = false })
-        return
-    end
-    ESX.TriggerServerCallback('alz-boutique:adminRevokeVip', function(success)
-        cb({ success = success })
-    end, identifier)
-end)
-
--- Admin : liste des codes générés
-RegisterNUICallback('adminGetAllCodes', function(data, cb)
-    ESX.TriggerServerCallback('alz-boutique:adminGetAllCodes', function(list)
-        cb(list or {})
-    end)
-end)
-
--- Admin : supprimer un code non utilisé
-RegisterNUICallback('adminDeleteVipCode', function(data, cb)
-    local codeId = tonumber(data.codeId)
-    if not codeId then
-        cb({ success = false })
-        return
-    end
-    ESX.TriggerServerCallback('alz-boutique:adminDeleteVipCode', function(success)
-        cb({ success = success })
-    end, codeId)
-end)
-
--- Réception mise à jour statut VIP depuis le serveur
-RegisterNetEvent('alz-boutique:vipStatusUpdate')
-AddEventHandler('alz-boutique:vipStatusUpdate', function(vipLevel, expiresAt)
-    SendNUIMessage({
-        type       = "vipStatusUpdate",
-        vipLevel   = vipLevel,
-        expiresAt  = expiresAt
-    })
-end)
-
--- Fonction centralisée de notification (bascule ESX ↔ ox_lib selon config)
-local function VipSalaryNotify(amount, vipLabel)
-    if not Config.VipSalary.NotifyPlayer then return end
- 
-    if Config.VipSalary.NotifySystem == "ox_lib" then
-        local cfg = Config.VipSalary.OxNotify
-        lib.notify({
-            title       = cfg.title,
-            description = string.format(cfg.description, amount, vipLabel),
-            type        = cfg.type,
-            duration    = cfg.duration,
-            position    = cfg.position,
-            icon        = cfg.icon,
-        })
-    else
-        -- Fallback ESX natif
-        ESX.ShowNotification(string.format(Config.VipSalary.NotificationMessage, amount, vipLabel))
-    end
-end
-
--- Reçoit la notification de versement VIP depuis le serveur
-RegisterNetEvent('alz-boutique:vipSalaryNotify')
-AddEventHandler('alz-boutique:vipSalaryNotify', function(amount, vipLabel)
-    VipSalaryNotify(amount, vipLabel)
-end)
-
--- ══════════════════════════════════════════════════════════════════
--- VIP EXPIRATION — snippet à coller à la fin de client/main.lua
--- Reçoit l'event quand le VIP d'un joueur expire ou est révoqué
--- ══════════════════════════════════════════════════════════════════
- 
-RegisterNetEvent('alz-boutique:vipExpired')
-AddEventHandler('alz-boutique:vipExpired', function(vipLevel)
-    -- Mise à jour de l'UI : retire le statut VIP
-    SendNUIMessage({
-        type      = "vipStatusUpdate",
-        vipLevel  = nil,
-        expiresAt = nil
-    })
- 
-    -- Notification au joueur
-    if Config.VipSalary.NotifySystem == "ox_lib" and lib then
-        lib.notify({
-            title       = "❌ VIP Expiré",
-            description = vipLevel
-                and ("Votre <span style='color:#FFD700'>" .. (Config.VipSalary.Levels[vipLevel] and Config.VipSalary.Levels[vipLevel].label or vipLevel) .. "</span> a expiré.")
-                or  "Votre statut VIP a été révoqué.",
-            type        = "error",
-            duration    = 8000,
-            position    = Config.VipSalary.OxNotify.position,
-            icon        = "crown",
-        })
-    else
-        local label = (vipLevel and Config.VipSalary.Levels[vipLevel] and Config.VipSalary.Levels[vipLevel].label) or "VIP"
-        ESX.ShowNotification("~r~[VIP] Votre " .. label .. " a expiré.")
-    end
-end)
- 
+end) 
