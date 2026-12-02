@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dubai Boutique</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=Tenor+Sans&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <!-- Neon glow layers (behind container) -->
+    <div class="container-neon-static"></div>
+    <div class="container-neon-wrap"></div>
+
+    <div class="container">
+        <!-- Decorative ambient SVG background -->
+        <svg viewBox="0 0 1700 950" xmlns="http://www.w3.org/2000/svg" style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:0;opacity:0.04;">
+            <g fill="#C9A84C">
+                <rect x="800" y="200" width="8" height="500" opacity="0.6"/>
+                <rect x="796" y="260" width="16" height="8" opacity="0.4"/>
+                <polygon points="804,200 798,260 810,260" opacity="0.5"/>
+                <rect x="750" y="550" width="30" height="150" opacity="0.3"/>
+                <rect x="720" y="580" width="25" height="120" opacity="0.25"/>
+                <rect x="840" y="560" width="40" height="140" opacity="0.3"/>
+                <rect x="885" y="590" width="28" height="110" opacity="0.25"/>
+                <rect x="650" y="600" width="35" height="100" opacity="0.2"/>
+                <rect x="920" y="610" width="30" height="90" opacity="0.2"/>
+                <path d="M0,0 L80,0 L80,10 L10,10 L10,80 L0,80 Z" opacity="0.5"/>
+                <path d="M1700,950 L1620,950 L1620,940 L1690,940 L1690,870 L1700,870 Z" opacity="0.5"/>
+            </g>
+            <g stroke="#C9A84C" stroke-width="0.5" fill="none" opacity="0.3">
+                <line x1="0" y1="475" x2="1700" y2="475"/>
+                <line x1="850" y1="0" x2="850" y2="950"/>
+            </g>
+        </svg>
+
+        <div class="sidebar">
+            <div class="logo">
+                <i class="fas fa-cookie-bite" style="font-size:18px;margin-right:10px;vertical-align:middle;color:var(--gold);"></i>DUBAI
+            </div>
+            <div class="footer">
+                <i class="fas fa-cookie-bite"></i>
+                <span>0</span>
+            </div>
+        </div>
+        
+        <div class="main-content">
+            <div class="header">
+                <div class="user-info">
+                    <img src="https://r2.fivemanage.com/fCW0Rvc9pRWBmzF4vysVd/esxLogo.png" alt="Avatar" class="user-avatar">
+                    <div class="user-details">
+                        <span class="user-name">Chargement...</span>
+                        <span class="user-id">Identifiant — </span>
+                    </div>
+                </div>
+                <div class="tabs">
+                    <div class="theme-toggle" id="themeToggle" title="Changer de thème">
+                        <i class="fas fa-moon" id="themeIcon"></i>
+                        <div class="theme-toggle-switch"></div>
+                        <i class="fas fa-sun" style="font-size:11px; color:var(--gold-dark); opacity:0.6;"></i>
+                    </div>
+                    <div class="tab active" data-tab="shop">Boutique</div>
+                    <div class="tab" data-tab="history">Historique</div>
+                    <div class="tab" data-tab="inventory">Inventaire (0)</div>
+                    <div class="tab-close" data-tab="inventory">Fermer ×</div>
+                </div>
+            </div>
+            <div class="vehicles-grid"></div>
+        </div>
+    </div>
+
+    <!-- Pack Preview Modal -->
+    <div class="pack-preview-modal" style="display: none;">
+        <div class="pack-preview-content">
+            <button class="close-preview-btn">×</button>
+            <h2 class="pack-title">Nom du Pack</h2>
+            <div class="pack-items-container">
+                <div class="pack-items-scroll"></div>
+            </div>
+            <div class="pack-footer">
+                <div class="pack-price">
+                    <i class="fas fa-cookie-bite"></i>
+                    <span>0</span>
+                </div>
+                <button class="buy-pack-btn">Acquérir</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Case Preview Modal -->
+    <div class="case-preview-modal" style="display: none;">
+        <div class="case-preview-content">
+            <button class="close-case-preview-btn">×</button>
+            <h2 class="case-preview-title">Contenu possible</h2>
+            <div class="case-preview-items"></div>
+            <div class="case-preview-footer">
+                <div class="case-price">
+                    <i class="fas fa-cookie-bite"></i>
+                    <span>0</span>
+                </div>
+                <button class="start-case-opening-btn">Ouvrir la caisse</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Case Opening Modal -->
+    <div class="case-opening-modal" style="display: none;">
+        <div class="case-opening-content">
+            <button class="close-case-btn">×</button>
+            <h2 class="case-title">Ouverture de Caisse</h2>
+            <div class="case-opening-container">
+                <div class="case-items-wrapper">
+                    <div class="case-items-scroll"></div>
+                </div>
+                <div class="case-selector"></div>
+            </div>
+            <div class="case-footer">
+                <div class="case-price">
+                    <i class="fas fa-cookie-bite"></i>
+                    <span>0</span>
+                </div>
+                <button class="open-case-btn">Ouvrir la caisse</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
